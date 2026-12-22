@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karya Ilmiah Interaktif – Bahasa Indonesia Kelas XI Fase F</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter & Playfair Display untuk kesan akademik elegan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              600: '#243b53',
+              700: '#102a43',
+              800: '#0b2036',
+              900: '#071526',
+            },
+            gold: {
+              400: '#facc15',
+              500: '#d4af37',
+              600: '#b8941f',
+            },
+            emeraldCustom: {
+              500: '#10b981',
+              600: '#059669',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Kustomisasi ringan untuk animasi dan tampilan cetak sertifikat */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 8px double #0b2036 !important;
+      }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f0f4f8; }
+    ::-webkit-scrollbar-thumb { background: #243b53; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
+
+  <!-- Toast / Message Box (Pengganti alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Layout Utama -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar Navigasi (Desktop & Drawer Mobile) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-navy-900 text-white transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 ease-in-out flex flex-col shadow-xl">
+      <!-- Header Sidebar -->
+      <div class="p-5 border-b border-navy-700 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-900 font-bold text-lg shadow-md">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm leading-tight tracking-wide text-gold-400">KARYA ILMIAH</h1>
+            <p class="text-[11px] text-slate-300">SMAN 29 Maluku Tengah</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Progress Bar Belajar di Sidebar -->
+      <div class="px-5 py-3 bg-navy-800/70 border-b border-navy-700">
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="text-slate-300 font-medium">Progres Belajar</span>
+          <span id="sidebar-progress-text" class="text-gold-400 font-bold">0%</span>
+        </div>
+        <div class="w-full bg-navy-700 rounded-full h-2 overflow-hidden">
+          <div id="sidebar-progress-bar" class="bg-gradient-to-r from-emerald-400 to-gold-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm" id="sidebar-nav">
+        <!-- Diisi secara dinamis oleh JS -->
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-4 border-t border-navy-700 text-xs text-slate-400 text-center">
+        <p class="font-medium text-slate-200">Irma Watty, S.Pd.</p>
+        <p>Bahasa Indonesia • Kelas XI Fase F</p>
+      </div>
+    </aside>
+
+    <!-- Overlay Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Area Konten Utama -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-navy-50 text-navy-800 hover:bg-navy-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-navy-900">Beranda</h2>
+            <p class="text-xs text-slate-500 hidden sm:block">Kurikulum Merdeka • Bahasa Indonesia Kelas XI Fase F</p>
+          </div>
+        </div>
+
+        <!-- Pencarian Materi Cepat -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="relative hidden md:block">
+            <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Cari materi atau istilah..." class="w-56 pl-9 pr-3 py-1.5 text-sm rounded-full border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent" />
+            <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <div id="search-results" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-200 max-h-80 overflow-y-auto z-50 p-2"></div>
+          </div>
+          <button onclick="navigate('sertifikat')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500/15 text-navy-900 border border-gold-500/40 text-xs font-semibold hover:bg-gold-500/25 transition">
+            <i class="fa-solid fa-award text-gold-600"></i>
+            <span class="hidden sm:inline">Sertifikat</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Container Konten Dinamis -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <!-- Konten akan dirender oleh JavaScript -->
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL CONFETTI / CELEBRATION -->
+  <div id="celebration-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl animate-fadeIn">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <h3 id="celebration-title" class="text-xl font-bold text-navy-900 mb-2">Hebat! Aktivitas Selesai</h3>
+      <p id="celebration-desc" class="text-sm text-slate-600 mb-5">Progres belajar Anda telah diperbarui.</p>
+      <button onclick="closeCelebration()" class="px-6 py-2.5 rounded-xl bg-navy-800 text-white font-semibold hover:bg-navy-700 transition w-full">Lanjutkan Belajar</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA APLIKASI & STATE (LocalStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'karya_ilmiah_sman29malteng_v1';
+
+    const DEFAULT_STATE = {
+      studentName: '',
+      completedMaterials: [], // array id materi 1..10
+      quizBestScore: null,
+      quizHistory: [],
+      labDraft: {
+        topik: '',
+        masalah: '',
+        judul: '',
+        rumusan: '',
+        tujuan: '',
+        metode: '',
+        kerangka: ''
+      },
+      evalAnswers: {
+        struktur: '',
+        kebahasaan: '',
+        rancangan: ''
+      }
+    };
+
+    let appState = loadState();
+    let currentView = 'beranda';
+    let currentMaterialId = 1;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+      } catch (e) {
+        console.warn('Gagal memuat localStorage:', e);
+      }
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateProgressUI();
+      } catch (e) {
+        console.warn('Gagal menyimpan localStorage:', e);
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-navy-800 text-white border-navy-600',
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        error: 'bg-red-600 text-white border-red-700'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2 animate-fadeIn ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function showCelebration(title, desc) {
+      document.getElementById('celebration-title').textContent = title;
+      document.getElementById('celebration-desc').textContent = desc;
+      const modal = document.getElementById('celebration-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCelebration() {
+      const modal = document.getElementById('celebration-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function calculateProgress() {
+      const matDone = appState.completedMaterials.length; // max 10 -> 60%
+      const labDone = Object.values(appState.labDraft).filter(v => v.trim().length > 5).length >= 5 ? 20 : 0;
+      const quizDone = appState.quizBestScore !== null ? 20 : 0;
+      return Math.min(100, Math.round((matDone / 10) * 60 + labDone + quizDone));
+    }
+
+    function updateProgressUI() {
+      const pct = calculateProgress();
+      const bar = document.getElementById('sidebar-progress-bar');
+      const txt = document.getElementById('sidebar-progress-text');
+      if (bar) bar.style.width = `${pct}%`;
+      if (txt) txt.textContent = `${pct}%`;
+    }
+
+    // =========================================================================
+    // DATA MENU
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'beranda', label: 'Beranda', icon: 'fa-house' },
+      { id: 'petunjuk', label: 'Petunjuk Penggunaan', icon: 'fa-circle-question' },
+      { id: 'cp_tp', label: 'CP & Tujuan Belajar', icon: 'fa-bullseye' },
+      { id: 'materi', label: 'Materi Pembelajaran', icon: 'fa-book' },
+      { id: 'video', label: 'Video Pembelajaran', icon: 'fa-circle-play' },
+      { id: 'lab', label: 'Laboratorium Karya Ilmiah', icon: 'fa-flask' },
+      { id: 'kuis', label: 'Kuis Interaktif', icon: 'fa-clipboard-check' },
+      { id: 'evaluasi', label: 'Evaluasi Pembelajaran', icon: 'fa-pen-to-square' },
+      { id: 'glosarium', label: 'Glosarium', icon: 'fa-spell-check' },
+      { id: 'profil', label: 'Profil Pengembang', icon: 'fa-user-tie' },
+    ];
+
+    // =========================================================================
+    // DATA 10 SUBMATERI LENGKAP (Konteks Lokal Maluku Tengah)
+    // =========================================================================
+    const MATERIALS = [
+      {
+        id: 1,
+        title: 'Pengertian Karya Ilmiah',
+        icon: 'fa-lightbulb',
+        konsep: 'Karya ilmiah adalah tulisan yang dibuat berdasarkan hasil pengamatan, penelitian, atau kajian pustaka mengenai suatu permasalahan tertentu dengan mengikuti metode ilmiah serta kaidah bahasa Indonesia baku. Kebenaran dalam karya ilmiah harus dapat dibuktikan secara objektif dan rasional.',
+        contoh: 'Di lingkungan SMA Negeri 29 Maluku Tengah, seorang siswa menulis laporan penelitian tentang "Pemanfaatan Limbah Ampas Sagu sebagai Pakan Ternak Ayam di Kecamatan Salahutu". Tulisan ini didasarkan pada data nyata dan pengamatan langsung, bukan sekadar cerita fiksi.',
+        rangkuman: 'Karya ilmiah menyajikan gagasan, fakta, dan solusi atas suatu masalah secara sistematis, logis, dan objektif sesuai kaidah keilmuan.',
+        refleksi: 'Permasalahan apa di sekitar sekolah atau desamu di Maluku Tengah yang menarik untuk diteliti secara ilmiah?'
+      },
+      {
+        id: 2,
+        title: 'Karakteristik Karya Ilmiah',
+        icon: 'fa-list-check',
+        konsep: 'Ciri-ciri utama karya ilmiah meliputi: (1) Objektif (berdasarkan fakta, bebas dari prasangka pribadi), (2) Sistematis (mengikuti urutan baku dari pendahuluan hingga penutup), (3) Logis (dapat diterima akal sehat), (4) Empiris (dapat dibuktikan kebenarannya), dan (5) Menggunakan bahasa baku serta denotatif (makna sebenarnya).',
+        contoh: 'Kalimat ilmiah: "Berdasarkan hasil survei terhadap 50 siswa kelas XI, 78% menggunakan gawai lebih dari 4 jam sehari." (Objektif & berbasis data). Bandingkan dengan kalimat nonilmiah: "Menurutku, anak zaman sekarang terlalu sering main HP." (Subjektif).',
+        rangkuman: 'Karya ilmiah berbeda dari karya nonilmiah (cerpen, puisi, opini bebas) karena sifatnya yang objektif, sistematis, empiris, dan bermakna denotatif.',
+        refleksi: 'Mengapa kata bermakna konotatif atau kiasan sebaiknya dihindari dalam penulisan karya ilmiah?'
+      },
+      {
+        id: 3,
+        title: 'Tujuan dan Manfaat Karya Ilmiah',
+        icon: 'fa-flag-checkered',
+        konsep: 'Tujuan karya ilmiah antara lain untuk memecahkan suatu permasalahan, menambah wawasan ilmu pengetahuan, melatih keterampilan berpikir kritis, serta menyampaikan hasil penelitian kepada masyarakat. Manfaatnya dirasakan baik oleh penulis (melatih budaya literasi dan riset), sekolah, maupun masyarakat luas.',
+        contoh: 'Karya ilmiah siswa tentang pelestarian terumbu karang di perairan Pulau Ambon dapat menjadi bahan edukasi bagi remaja pesisir dan membantu menjaga ekosistem laut Maluku Tengah.',
+        rangkuman: 'Selain sebagai tugas akademik, karya ilmiah melatih kemampuan berpikir kritis dan memberikan kontribusi nyata bagi pemecahan masalah di masyarakat.',
+        refleksi: 'Bagaimana karya ilmiah yang kamu tulis dapat memberikan manfaat langsung bagi warga sekolah?'
+      },
+      {
+        id: 4,
+        title: 'Jenis-Jenis Karya Ilmiah',
+        icon: 'fa-layer-group',
+        konsep: 'Karya ilmiah terdiri atas beberapa jenis, yaitu: (1) Karya ilmiah populer (bahasa lebih ringan, contoh: artikel di media massa), (2) Karya ilmiah semiformal (contoh: makalah dan laporan pengamatan), dan (3) Karya ilmiah formal (sangat lengkap dan baku, contoh: skripsi, tesis, dan disertasi).',
+        contoh: 'Untuk peserta didik kelas XI SMA, bentuk yang paling umum dipelajari adalah makalah (semiformal), laporan hasil observasi lingkungan, dan proposal penelitian sederhana.',
+        rangkuman: 'Pemilihan jenis karya ilmiah disesuaikan dengan tujuan penulisan, kedalaman kajian, dan sasaran pembaca.',
+        refleksi: 'Apa perbedaan utama antara makalah dengan artikel ilmiah populer yang dimuat di surat kabar?'
+      },
+      {
+        id: 5,
+        title: 'Struktur dan Sistematika Karya Ilmiah',
+        icon: 'fa-sitemap',
+        konsep: 'Sistematika karya ilmiah formal/semiformal secara umum terdiri atas: (1) Bagian Awal (Judul, Kata Pengantar, Daftar Isi, Abstrak), (2) Bagian Inti: Bab I Pendahuluan (Latar Belakang, Rumusan Masalah, Tujuan, Manfaat), Bab II Landasan Teori/Tinjauan Pustaka, Bab III Metode Penelitian, Bab IV Hasil dan Pembahasan, Bab V Penutup (Simpulan dan Saran), serta (3) Bagian Akhir (Daftar Pustaka dan Lampiran).',
+        contoh: 'Pada Bab I, latar belakang harus menjelaskan alasan pentingnya penelitian dilakukan. Misalnya, menurunnya minat baca siswa di perpustakaan sekolah menjadi alasan ditelitinya efektivitas pojok baca kelas.',
+        rangkuman: 'Struktur yang rapi memudahkan pembaca memahami alur pikir penulis dari identifikasi masalah hingga simpulan.',
+        refleksi: 'Bagian mana dari struktur karya ilmiah yang menurutmu paling menantang untuk disusun?'
+      },
+      {
+        id: 6,
+        title: 'Unsur Kebahasaan Karya Ilmiah',
+        icon: 'fa-language',
+        konsep: 'Unsur kebahasaan karya ilmiah meliputi: (1) Ragam bahasa baku sesuai EYD V dan KBBI, (2) Pilihan kata bersifat denotatif dan lugas, (3) Menggunakan kata ganti impersonal (penulis, peneliti, bukan aku/saya), (4) Kalimat efektif dan logis, serta (5) Penggunaan istilah teknis sesuai bidang ilmu.',
+        contoh: 'Tidak baku: "Aku mau ngasih tau kalau sampah plastik itu bahaya buat laut." Baku & ilmiah: "Penulis menjelaskan bahwa limbah plastik berpotensi merusak ekosistem perairan laut."',
+        rangkuman: 'Kebahasaan yang baku, impersonal, dan denotatif menjaga wibawa serta kejelasan informasi dalam karya ilmiah.',
+        refleksi: 'Temukan dua kalimat tidak baku dari percakapan sehari-hari dan ubahlah menjadi kalimat ilmiah!'
+      },
+      {
+        id: 7,
+        title: 'Langkah-Langkah Menyusun Karya Ilmiah',
+        icon: 'fa-stairs',
+        konsep: 'Tahapan menyusun karya ilmiah: (1) Menentukan topik yang menarik dan aktual, (2) Membatasi topik dan merumuskan judul, (3) Mengidentifikasi dan merumuskan masalah, (4) Mengumpulkan data dan referensi, (5) Menyusun kerangka tulisan, (6) Menulis draf karya ilmiah, dan (7) Menyunting/merevisi tulisan.',
+        contoh: 'Topik luas: "Pendidikan di Maluku Tengah". Topik dibatasi: "Pemanfaatan Perpustakaan Digital untuk Meningkatkan Minat Baca Siswa Kelas XI SMA Negeri 29 Maluku Tengah".',
+        rangkuman: 'Proses menulis karya ilmiah dilakukan bertahap mulai dari pemilihan topik hingga penyuntingan akhir agar hasilnya maksimal.',
+        refleksi: 'Mengapa topik penelitian perlu dibatasi agar tidak terlalu luas?'
+      },
+      {
+        id: 8,
+        title: 'Teknik Pengumpulan Data',
+        icon: 'fa-magnifying-glass-chart',
+        konsep: 'Teknik pengumpulan data yang umum digunakan: (1) Observasi (pengamatan langsung di lapangan), (2) Wawancara (tanya jawab dengan narasumber ahli/terkait), (3) Kuesioner/Angket (daftar pertanyaan tertulis kepada responden), dan (4) Studi Pustaka (mencari referensi dari buku, jurnal, atau dokumen resmi).',
+        contoh: 'Untuk mengetahui persepsi siswa tentang kantin sehat sekolah, peneliti membagikan kuesioner kepada 40 siswa dan mewawancarai pengelola kantin.',
+        rangkuman: 'Pemilihan teknik pengumpulan data yang tepat menjamin keakuratan data yang digunakan dalam pembahasan.',
+        refleksi: 'Teknik pengumpulan data apa yang paling cocok untuk meneliti tradisi lisan di daerahmu?'
+      },
+      {
+        id: 9,
+        title: 'Teknik Mengutip dan Daftar Pustaka',
+        icon: 'fa-quote-right',
+        konsep: 'Pengutipan dilakukan untuk menghargai karya orang lain dan menghindari plagiarisme. Kutipan langsung menyalin teks asli sesuai sumber, sedangkan kutipan tidak langsung menyampaikan gagasan sumber dengan bahasa sendiri. Daftar pustaka umumnya disusun alfabetis dengan urutan: Nama Penulis (dibalik). Tahun Terbit. Judul Buku (miring). Kota Terbit: Penerbit.',
+        contoh: 'Daftar Pustaka: Keraf, Gorys. 2004. Komposisi: Sebuah Pengantar Kemahiran Bahasa. Ende: Nusa Indah.',
+        rangkuman: 'Mencantumkan sitasi dan daftar pustaka merupakan wujud kejujuran akademik yang wajib dalam setiap karya ilmiah.',
+        refleksi: 'Mengapa tindakan menyalin tulisan orang lain tanpa mencantumkan sumber (plagiarisme) dianggap pelanggaran etika ilmiah?'
+      },
+      {
+        id: 10,
+        title: 'Contoh Karya Ilmiah Sederhana',
+        icon: 'fa-file-lines',
+        konsep: 'Judul: "Pemanfaatan Limbah Kulit Pala sebagai Aromaterapi Alami di Kalangan Siswa SMA". Pendahuluan menjelaskan melimpahnya buah pala di Maluku Tengah yang kulitnya sering terbuang. Metode menggunakan eksperimen sederhana dan angket uji aroma. Hasil menunjukkan 85% responden menyukai aroma alami kulit pala karena menenangkan saat belajar.',
+        contoh: 'Simpulan: Limbah kulit pala dapat diolah menjadi produk bernilai guna tinggi sekaligus membantu menjaga kebersihan lingkungan sekitar.',
+        rangkuman: 'Karya ilmiah sederhana di tingkat SMA tidak harus rumit, tetapi harus jujur, berbasis data nyata, dan relevan dengan lingkungan sekitar.',
+        refleksi: 'Bagaimana perasaanmu jika karya ilmiah sederhana buatanmu dapat menjadi solusi nyata di sekolah atau desamu?'
+      }
+    ];
+
+    // =========================================================================
+    // DATA KUIS INTERAKTIF (15 Pilihan Ganda + 5 Benar/Salah)
+    // =========================================================================
+    const QUIZ_BANK = [
+      // 15 Pilihan Ganda
+      { type: 'pg', q: 'Berikut ini yang merupakan pengertian karya ilmiah yang paling tepat adalah...', opts: ['Tulisan fiksi berdasarkan imajinasi penulis', 'Tulisan berdasarkan fakta dan penelitian dengan metode ilmiah serta bahasa baku', 'Catatan harian pribadi yang bersifat rahasia', 'Artikel bebas yang mengutamakan emosi penulis'], ans: 1, exp: 'Karya ilmiah disusun berdasarkan fakta, data, dan metode ilmiah serta menggunakan bahasa baku.' },
+      { type: 'pg', q: 'Sifat karya ilmiah yang menyajikan data apa adanya tanpa dipengaruhi perasaan atau prasangka pribadi disebut...', opts: ['Subjektif', 'Imajinatif', 'Objektif', 'Figuratif'], ans: 2, exp: 'Objektif berarti berdasarkan fakta nyata, bukan pendapat pribadi penulis.' },
+      { type: 'pg', q: 'Bagian dalam karya ilmiah yang berisi alasan pentingnya suatu masalah diteliti terdapat pada...', opts: ['Simpulan', 'Daftar Pustaka', 'Latar Belakang', 'Lampiran'], ans: 2, exp: 'Latar belakang di Bab I menjelaskan urgensi dan alasan penelitian dilakukan.' },
+      { type: 'pg', q: 'Kata ganti yang tepat digunakan dalam karya ilmiah agar bersifat impersonal adalah...', opts: ['Aku dan kamu', 'Penulis atau peneliti', 'Gue dan elo', 'Kita semua'], ans: 1, exp: 'Karya ilmiah menghindari kata ganti orang pertama tunggal (aku/saya) dan menggantinya dengan penulis/peneliti.' },
+      { type: 'pg', q: 'Makna kata yang sebenarnya atau lugas dan wajib digunakan dalam karya ilmiah disebut makna...', opts: ['Konotatif', 'Kiasan', 'Denotatif', 'Metafora'], ans: 2, exp: 'Makna denotatif adalah makna sebenarnya agar tidak menimbulkan salah tafsir.' },
+      { type: 'pg', q: 'Berikut ini yang termasuk contoh karya ilmiah semiformal adalah...', opts: ['Novel', 'Makalah', 'Cerpen', 'Puisi'], ans: 1, exp: 'Makalah dan laporan observasi merupakan contoh karya ilmiah semiformal yang sering ditulis siswa.' },
+      { type: 'pg', q: 'Langkah pertama yang paling tepat dalam menyusun karya ilmiah adalah...', opts: ['Menulis daftar pustaka', 'Membuat kata pengantar', 'Menentukan topik penelitian', 'Mencetak halaman sampul'], ans: 2, exp: 'Menentukan topik adalah langkah awal sebelum merumuskan masalah dan mengumpulkan data.' },
+      { type: 'pg', q: 'Teknik pengumpulan data dengan cara mengamati langsung objek penelitian di lapangan disebut...', opts: ['Wawancara', 'Kuesioner', 'Observasi', 'Studi pustaka'], ans: 2, exp: 'Observasi adalah pengamatan langsung terhadap fenomena atau objek yang diteliti.' },
+      { type: 'pg', q: 'Tindakan mengambil atau menyalin tulisan orang lain tanpa mencantumkan sumber disebut...', opts: ['Sitasi', 'Plagiarisme', 'Bibliografi', 'Hipotesis'], ans: 1, exp: 'Plagiarisme adalah pelanggaran etika akademik karena tidak menghargai karya orang lain.' },
+      { type: 'pg', q: 'Urutan penulisan daftar pustaka dari buku yang benar adalah...', opts: ['Judul. Nama. Tahun. Kota: Penerbit.', 'Nama (dibalik). Tahun. Judul. Kota: Penerbit.', 'Tahun. Nama. Kota. Judul: Penerbit.', 'Kota: Penerbit. Tahun. Nama. Judul.'], ans: 1, exp: 'Urutan baku: Nama penulis dibalik, Tahun terbit, Judul buku (miring), Kota terbit: Penerbit.' },
+      { type: 'pg', q: 'Ringkasan singkat mengenai keseluruhan isi karya ilmiah yang diletakkan di bagian awal disebut...', opts: ['Abstrak', 'Kata Pengantar', 'Daftar Isi', 'Glosarium'], ans: 0, exp: 'Abstrak merangkum tujuan, metode, hasil, dan simpulan penelitian secara singkat.' },
+      { type: 'pg', q: 'Dugaan sementara atas jawaban dari rumusan masalah yang perlu dibuktikan kebenarannya disebut...', opts: ['Fakta', 'Opini', 'Hipotesis', 'Saran'], ans: 2, exp: 'Hipotesis adalah jawaban sementara yang akan diuji melalui data penelitian.' },
+      { type: 'pg', q: 'Kalimat berikut yang paling memenuhi kaidah kebahasaan karya ilmiah adalah...', opts: ['Menurutku, pantai di Maluku bagus banget sih.', 'Berdasarkan observasi, tingkat kebersihan pantai meningkat sebesar 25%.', 'Saya rasa siswa malas baca buku di perpustakaan.', 'Sampah plastik tuh bikin laut jadi kotor dan sedih.'], ans: 1, exp: 'Kalimat B bersifat objektif, baku, dan berbasis data hasil observasi.' },
+      { type: 'pg', q: 'Daftar istilah penting beserta penjelasannya dalam sebuah buku atau karya ilmiah disebut...', opts: ['Indeks', 'Glosarium', 'Lampiran', 'Daftar tabel'], ans: 1, exp: 'Glosarium memuat definisi istilah teknis yang digunakan dalam karya ilmiah.' },
+      { type: 'pg', q: 'Bagian Bab V Penutup dalam karya ilmiah umumnya berisi...', opts: ['Latar belakang dan rumusan masalah', 'Simpulan dan saran', 'Tinjauan pustaka', 'Metode pengumpulan data'], ans: 1, exp: 'Bab V Penutup menyajikan simpulan hasil penelitian dan saran bagi pihak terkait.' },
+      // 5 Benar / Salah
+      { type: 'bs', q: 'Karya ilmiah boleh menggunakan bahasa gaul dan kata kiasan asalkan mudah dipahami oleh remaja.', opts: ['Benar', 'Salah'], ans: 1, exp: 'Salah. Karya ilmiah wajib menggunakan ragam bahasa baku dan makna denotatif.' },
+      { type: 'bs', q: 'Wawancara dan kuesioner merupakan contoh teknik pengumpulan data primer dalam penelitian.', opts: ['Benar', 'Salah'], ans: 0, exp: 'Benar. Data yang diperoleh langsung dari narasumber/responden disebut data primer.' },
+      { type: 'bs', q: 'Daftar pustaka disusun secara acak berdasarkan urutan buku yang paling disukai penulis.', opts: ['Benar', 'Salah'], ans: 1, exp: 'Salah. Daftar pustaka wajib disusun secara alfabetis berdasarkan nama belakang penulis.' },
+      { type: 'bs', q: 'Rumusan masalah dalam karya ilmiah umumnya disajikan dalam bentuk kalimat tanya.', opts: ['Benar', 'Salah'], ans: 0, exp: 'Benar. Rumusan masalah menggunakan kalimat tanya yang jelas dan spesifik.' },
+      { type: 'bs', q: 'Tujuan penelitian harus selaras dan menjawab rumusan masalah yang telah dibuat.', opts: ['Benar', 'Salah'], ans: 0, exp: 'Benar. Tujuan penelitian merupakan bentuk pernyataan yang menjawab rumusan masalah.' }
+    ];
+
+    // =========================================================================
+    // DATA GLOSARIUM
+    // =========================================================================
+    const GLOSSARY = [
+      { term: 'Abstrak', def: 'Ringkasan singkat dari keseluruhan isi karya ilmiah, meliputi tujuan, metode, hasil, dan simpulan.' },
+      { term: 'Bibliografi', def: 'Daftar pustaka atau daftar buku, jurnal, dan sumber lain yang dijadikan acuan dalam karya ilmiah.' },
+      { term: 'Data', def: 'Keterangan atau bahan nyata yang dapat dijadikan dasar kajian untuk analisis atau penarikan simpulan.' },
+      { term: 'Denotatif', def: 'Makna kata yang sebenarnya, lugas, dan tidak mengandung kiasan atau nilai rasa pribadi.' },
+      { term: 'Empiris', def: 'Berdasarkan pengalaman, pengamatan, atau eksperimen nyata yang dapat dibuktikan kebenarannya.' },
+      { term: 'Hipotesis', def: 'Dugaan atau jawaban sementara terhadap rumusan masalah penelitian yang masih harus diuji kebenarannya.' },
+      { term: 'Metodologi', def: 'Ilmu atau uraian mengenai metode dan langkah sistematis yang digunakan dalam suatu penelitian.' },
+      { term: 'Objektif', def: 'Sikap memandang suatu hal berdasarkan fakta nyata tanpa dipengaruhi perasaan atau prasangka pribadi.' },
+      { term: 'Plagiarisme', def: 'Tindakan menjiplak atau mengakui karya/gagasan orang lain sebagai milik sendiri tanpa mencantumkan sumber.' },
+      { term: 'Referensi', def: 'Sumber acuan (buku, artikel, jurnal, situs resmi) yang digunakan untuk mendukung argumen dalam karya ilmiah.' },
+      { term: 'Rumusan Masalah', def: 'Pertanyaan penelitian yang spesifik dan terukur yang akan dicari jawabannya melalui proses penelitian.' },
+      { term: 'Sitasi', def: 'Penyebutan sumber informasi atau rujukan di dalam teks karya ilmiah.' },
+      { term: 'Variabel', def: 'Objek atau faktor yang menjadi fokus perhatian dan dapat berubah-ubah nilainya dalam suatu penelitian.' }
+    ];
+
+    // =========================================================================
+    // RENDER SIDEBAR & NAVIGASI
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentView === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition ${
+            active
+              ? 'bg-gold-500 text-navy-900 font-bold shadow-md'
+              : 'text-slate-300 hover:bg-navy-800 hover:text-white font-medium'
+          }">
+            <i class="fa-solid ${item.icon} w-5 text-center ${active ? 'text-navy-900' : 'text-gold-400'}"></i>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function navigate(viewId, subParam = null) {
+      currentView = viewId;
+      if (viewId === 'materi' && subParam !== null) currentMaterialId = subParam;
+
+      const titleMap = {
+        beranda: 'Beranda',
+        petunjuk: 'Petunjuk Penggunaan',
+        cp_tp: 'Capaian & Tujuan Pembelajaran',
+        materi: 'Materi Pembelajaran',
+        video: 'Video Pembelajaran',
+        lab: 'Laboratorium Karya Ilmiah',
+        kuis: 'Kuis Interaktif',
+        evaluasi: 'Evaluasi Pembelajaran',
+        glosarium: 'Glosarium',
+        profil: 'Profil Pengembang',
+        sertifikat: 'Sertifikat Pembelajaran'
+      };
+      document.getElementById('page-title').textContent = titleMap[viewId] || 'Beranda';
+      renderSidebar();
+      renderContent();
+
+      // Tutup sidebar otomatis di mobile
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // PENCARIAN GLOBAL
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const box = document.getElementById('search-results');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+      const matMatches = MATERIALS.filter(m => m.title.toLowerCase().includes(q) || m.konsep.toLowerCase().includes(q));
+      const gloMatches = GLOSSARY.filter(g => g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+
+      if (matMatches.length === 0 && gloMatches.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-500 p-3 text-center">Tidak ditemukan hasil untuk "${query}"</p>`;
+      } else {
+        box.innerHTML = `
+          ${matMatches.map(m => `
+            <button onclick="document.getElementById('search-results').classList.add('hidden'); navigate('materi', ${m.id})" class="w-full text-left p-2.5 rounded-lg hover:bg-navy-50 transition flex items-start gap-2">
+              <i class="fa-solid fa-book text-navy-600 mt-0.5 text-xs"></i>
+              <div><p class="text-xs font-bold text-navy-900">${m.title}</p><p class="text-[11px] text-slate-500 line-clamp-1">${m.konsep}</p></div>
+            </button>
+          `).join('')}
+          ${gloMatches.map(g => `
+            <button onclick="document.getElementById('search-results').classList.add('hidden'); navigate('glosarium')" class="w-full text-left p-2.5 rounded-lg hover:bg-navy-50 transition flex items-start gap-2">
+              <i class="fa-solid fa-spell-check text-gold-600 mt-0.5 text-xs"></i>
+              <div><p class="text-xs font-bold text-navy-900">Glosarium: ${g.term}</p><p class="text-[11px] text-slate-500 line-clamp-1">${g.def}</p></div>
+            </button>
+          `).join('')}
+        `;
+      }
+      box.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // RENDER KONTEN UTAMA
+    // =========================================================================
+    function renderContent() {
+      const container = document.getElementById('main-content');
+      switch (currentView) {
+        case 'beranda': container.innerHTML = viewBeranda(); break;
+        case 'petunjuk': container.innerHTML = viewPetunjuk(); break;
+        case 'cp_tp': container.innerHTML = viewCPTP(); break;
+        case 'materi': container.innerHTML = viewMateri(); break;
+        case 'video': container.innerHTML = viewVideo(); break;
+        case 'lab': container.innerHTML = viewLab(); break;
+        case 'kuis': container.innerHTML = viewKuis(); break;
+        case 'evaluasi': container.innerHTML = viewEvaluasi(); break;
+        case 'glosarium': container.innerHTML = viewGlosarium(); break;
+        case 'profil': container.innerHTML = viewProfil(); break;
+        case 'sertifikat': container.innerHTML = viewSertifikat(); break;
+        default: container.innerHTML = viewBeranda();
+      }
+    }
+
+    // ---- 1. BERANDA ----
+    function viewBeranda() {
+      const pct = calculateProgress();
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <!-- Hero Card -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white p-6 sm:p-10 shadow-xl">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gold-500/15 blur-2xl"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs font-semibold">
+                  <i class="fa-solid fa-school"></i>
+                  SMA NEGERI 29 MALUKU TENGAH
+                </div>
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                  Karya Ilmiah <span class="text-gold-400">Interaktif</span>
+                </h1>
+                <p class="text-slate-200 text-sm sm:text-base max-w-xl leading-relaxed">
+                  Media Pembelajaran Bahasa Indonesia Kelas XI Fase F berbasis Kurikulum Merdeka. Pelajari konsep, struktur, kebahasaan, hingga praktik menyusun rancangan karya ilmiah secara mandiri dan menyenangkan.
+                </p>
+                <div class="pt-2 flex flex-wrap gap-3">
+                  <button onclick="navigate('materi', 1)" class="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-sm shadow-lg transition flex items-center gap-2">
+                    <i class="fa-solid fa-rocket"></i> MULAI BELAJAR
+                  </button>
+                  <button onclick="navigate('petunjuk')" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i> PETUNJUK PENGGUNAAN
+                  </button>
+                </div>
+                <p class="text-xs text-slate-300 pt-2">
+                  <i class="fa-solid fa-chalkboard-user text-gold-400 mr-1"></i> Guru Pengembang: <strong class="text-white">Irma Watty, S.Pd.</strong>
+                </p>
+              </div>
+              <div class="lg:col-span-5 flex justify-center">
+                <!-- Ilustrasi SVG Edukatif -->
+                <div class="w-full max-w-xs bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-6 text-center space-y-4">
+                  <div class="w-24 h-24 mx-auto rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-900 text-4xl shadow-lg">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-300 font-semibold">Progres Belajar Anda</p>
+                    <p class="text-4xl font-extrabold text-white mt-1">${pct}%</p>
+                  </div>
+                  <div class="w-full bg-navy-900/60 rounded-full h-2.5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-emerald-400 to-gold-400 h-2.5 rounded-full" style="width:${pct}%"></div>
+                  </div>
+                  <p class="text-xs text-slate-300">${appState.completedMaterials.length} dari 10 materi telah diselesaikan</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Fitur Cepat -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${[
+              { id: 'materi', title: '10 Submateri', desc: 'Lengkap, runtut & kontekstual Maluku Tengah', icon: 'fa-book-open', color: 'bg-blue-50 text-blue-700' },
+              { id: 'lab', title: 'Laboratorium', desc: 'Praktik menyusun rancangan karya ilmiah', icon: 'fa-flask', color: 'bg-emerald-50 text-emerald-700' },
+              { id: 'kuis', title: 'Kuis 20 Soal', desc: '15 PG + 5 Benar/Salah acak & timer', icon: 'fa-clipboard-check', color: 'bg-amber-50 text-amber-700' },
+              { id: 'sertifikat', title: 'Sertifikat', desc: 'Unduh / cetak bukti selesai belajar', icon: 'fa-award', color: 'bg-purple-50 text-purple-700' },
+            ].map(c => `
+              <button onclick="navigate('${c.id}')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-navy-600 hover:shadow-md transition group">
+                <div class="w-11 h-11 rounded-xl ${c.color} flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+                  <i class="fa-solid ${c.icon}"></i>
+                </div>
+                <h3 class="font-bold text-navy-900">${c.title}</h3>
+                <p class="text-xs text-slate-500 mt-1">${c.desc}</p>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- 2. PETUNJUK PENGGUNAAN ----
+    function viewPetunjuk() {
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="text-xl font-bold text-navy-900 mb-2">Panduan Penggunaan Media Pembelajaran</h3>
+            <p class="text-sm text-slate-600 mb-6">Ikuti langkah-langkah berikut agar pengalaman belajar mandiri Anda berjalan optimal.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${[
+                { n: '1', t: 'Pahami CP & Tujuan', d: 'Buka menu CP & Tujuan Belajar untuk mengetahui kompetensi yang akan dicapai.' },
+                { n: '2', t: 'Pelajari 10 Submateri', d: 'Baca materi secara berurutan. Klik tombol "Tandai Selesai" agar progres Anda tercatat otomatis.' },
+                { n: '3', t: 'Tonton Video Pembelajaran', d: 'Simak video pendukung untuk memperkuat pemahaman visual dan konsep.' },
+                { n: '4', t: 'Praktik di Laboratorium', d: 'Susun draf judul, rumusan masalah, hingga kerangka karya ilmiah berdasarkan lingkungan sekitarmu.' },
+                { n: '5', t: 'Kerjakan Kuis & Evaluasi', d: 'Uji pemahaman melalui 20 soal acak di Kuis Interaktif serta soal analisis di Evaluasi.' },
+                { n: '6', t: 'Cetak Sertifikat', d: 'Masukkan nama lengkapmu di menu Sertifikat untuk mengunduh/mencetak bukti penyelesaian belajar.' }
+              ].map(s => `
+                <div class="flex gap-4 p-4 rounded-xl bg-navy-50/70 border border-navy-100">
+                  <div class="w-9 h-9 shrink-0 rounded-full bg-navy-800 text-gold-400 font-bold flex items-center justify-center">${s.n}</div>
+                  <div>
+                    <h4 class="font-bold text-navy-900 text-sm">${s.t}</h4>
+                    <p class="text-xs text-slate-600 mt-1">${s.d}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- 3. CP & TUJUAN ----
+    function viewCPTP() {
+      const tujuan = [
+        'Memahami pengertian dan karakteristik karya ilmiah.',
+        'Mengidentifikasi tujuan, fungsi, dan manfaat karya ilmiah.',
+        'Membedakan karya ilmiah dengan karya tulis nonilmiah.',
+        'Mengidentifikasi struktur dan sistematika penulisan karya ilmiah.',
+        'Menganalisis unsur kebahasaan dalam karya ilmiah.',
+        'Mengidentifikasi fakta, data, opini, dan argumentasi dalam karya ilmiah.',
+        'Memahami teknik pengumpulan data dan penggunaan sumber referensi.',
+        'Menyusun rancangan karya ilmiah sederhana berdasarkan permasalahan di lingkungan sekitar.',
+        'Mempresentasikan hasil karya ilmiah secara sistematis dan bertanggung jawab.'
+      ];
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <div class="bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-2xl p-6 shadow-md">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-400">Capaian Pembelajaran Bahasa Indonesia Fase F</span>
+            <p class="text-sm sm:text-base mt-2 leading-relaxed text-slate-100">
+              Peserta didik mampu mengevaluasi dan mengkreasi informasi berupa gagasan, pikiran, perasaan, pandangan, arahan, atau pesan yang akurat dari menyimak dan membaca berbagai tipe teks, serta menulis gagasan dalam bentuk <strong>karya ilmiah</strong> secara logis, kritis, kreatif, dan sistematis sesuai kaidah Bahasa Indonesia.
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-navy-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-bullseye text-gold-600"></i> Tujuan Pembelajaran
+            </h3>
+            <ul class="space-y-3">
+              ${tujuan.map((item, idx) => `
+                <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="w-6 h-6 shrink-0 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center mt-0.5">${idx + 1}</span>
+                  <span class="text-sm text-slate-700">${item}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- 4. MATERI PEMBELAJARAN ----
+    function viewMateri() {
+      const m = MATERIALS.find(x => x.id === currentMaterialId) || MATERIALS[0];
+      const isDone = appState.completedMaterials.includes(m.id);
+
+      return `
+        <div class="animate-fadeIn grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Daftar Submateri -->
+          <div class="lg:col-span-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm sticky top-20">
+              <h3 class="font-bold text-navy-900 text-sm mb-3 px-2 flex justify-between items-center">
+                <span>Daftar Submateri</span>
+                <span class="text-xs font-semibold text-emerald-600">${appState.completedMaterials.length}/10 Selesai</span>
+              </h3>
+              <div class="space-y-1 max-h-[65vh] overflow-y-auto pr-1">
+                ${MATERIALS.map(item => {
+                  const active = item.id === m.id;
+                  const done = appState.completedMaterials.includes(item.id);
+                  return `
+                    <button onclick="navigate('materi', ${item.id})" class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-between gap-2 transition ${
+                      active ? 'bg-navy-800 text-white font-semibold' : 'hover:bg-slate-100 text-slate-700'
+                    }">
+                      <span class="flex items-center gap-2 truncate">
+                        <i class="fa-solid ${item.icon} w-4 text-center ${active ? 'text-gold-400' : 'text-navy-600'}"></i>
+                        <span class="truncate">${item.id}. ${item.title}</span>
+                      </span>
+                      ${done ? '<i class="fa-solid fa-circle-check text-emerald-500 shrink-0"></i>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Isi Materi -->
+          <div class="lg:col-span-8 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Submateri ${m.id} dari 10</span>
+                  <h2 class="text-2xl font-bold text-navy-900 mt-1">${m.title}</h2>
+                </div>
+                <button onclick="toggleMaterialDone(${m.id})" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
+                  isDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-navy-800 text-white hover:bg-navy-700'
+                }">
+                  <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-check'}"></i>
+                  ${isDone ? 'Sudah Selesai' : 'Tandai Selesai'}
+                </button>
+              </div>
+
+              <!-- Penjelasan Konsep -->
+              <div class="space-y-2">
+                <h4 class="font-bold text-navy-900 text-sm flex items-center gap-2"><i class="fa-solid fa-book-open text-navy-600"></i> Penjelasan Konsep</h4>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${m.konsep}</p>
+              </div>
+
+              <!-- Contoh Konkret -->
+              <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2"><i class="fa-solid fa-seedling text-amber-600"></i> Contoh Konkret (Kontekstual Maluku Tengah)</h4>
+                <p class="text-sm text-amber-950/90 leading-relaxed">${m.contoh}</p>
+              </div>
+
+              <!-- Rangkuman -->
+              <div class="p-4 rounded-xl bg-navy-50 border border-navy-100 space-y-1.5">
+                <h4 class="font-bold text-navy-900 text-sm flex items-center gap-2"><i class="fa-solid fa-bookmark text-navy-700"></i> Rangkuman Materi</h4>
+                <p class="text-sm text-navy-800">${m.rangkuman}</p>
+              </div>
+
+              <!-- Pertanyaan Refleksi -->
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                <h4 class="font-bold text-emerald-900 text-sm flex items-center gap-2"><i class="fa-solid fa-comments text-emerald-600"></i> Pertanyaan Refleksi</h4>
+                <p class="text-sm text-emerald-950 italic">"${m.refleksi}"</p>
+              </div>
+
+              <!-- Navigasi Sebelumnya / Berikutnya -->
+              <div class="flex justify-between pt-4 border-t border-slate-100">
+                <button ${m.id === 1 ? 'disabled' : ''} onclick="navigate('materi', ${m.id - 1})" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                  <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+                </button>
+                <button ${m.id === 10 ? 'disabled' : ''} onclick="navigate('materi', ${m.id + 1})" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-900 text-sm font-bold hover:bg-gold-400 disabled:opacity-40">
+                  Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleMaterialDone(id) {
+      const idx = appState.completedMaterials.indexOf(id);
+      if (idx === -1) {
+        appState.completedMaterials.push(id);
+        saveState();
+        if (appState.completedMaterials.length === 10) {
+          showCelebration('Luar Biasa! Semua Materi Selesai', 'Anda telah menyelesaikan seluruh 10 submateri Karya Ilmiah. Lanjutkan ke Laboratorium atau Kuis Interaktif!');
+        } else {
+          showToast('Materi ditandai selesai!', 'success');
+        }
+      } else {
+        appState.completedMaterials.splice(idx, 1);
+        saveState();
+      }
+      renderContent();
+    }
+
+    // ---- 5. VIDEO PEMBELAJARAN ----
+    function viewVideo() {
+      const videos = [
+        { title: 'Pengertian, Ciri, dan Struktur Karya Ilmiah', desc: 'Memahami konsep dasar karya tulis ilmiah untuk kelas XI SMA.', url: 'https://www.youtube.com/embed/dQw4w9WgXcQ' },
+        { title: 'Kaidah Kebahasaan Karya Ilmiah', desc: 'Pembahasan bahasa baku, denotatif, dan kalimat efektif dalam karya ilmiah.', url: 'https://www.youtube.com/embed/ScMzIvxBSi4' }
+      ];
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="text-xl font-bold text-navy-900 mb-2">Video Pembelajaran Karya Ilmiah</h3>
+            <p class="text-sm text-slate-600 mb-6">Tonton video berikut untuk memperdalam pemahaman Anda. (Tautan video YouTube dapat diganti oleh guru sesuai kebutuhan kelas).</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${videos.map(v => `
+                <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                  <div class="aspect-video bg-navy-900 flex flex-col items-center justify-center text-white p-6 text-center">
+                    <i class="fa-brands fa-youtube text-5xl text-red-500 mb-3"></i>
+                    <p class="text-sm font-semibold">${v.title}</p>
+                    <p class="text-xs text-slate-300 mt-1">Klik tombol di bawah untuk mencari di YouTube</p>
+                    <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.title + ' Bahasa Indonesia kelas XI')}" target="_blank" rel="noopener" class="mt-4 px-4 py-2 rounded-full bg-gold-500 text-navy-900 text-xs font-bold hover:bg-gold-400 transition">
+                      <i class="fa-solid fa-up-right-from-square mr-1"></i> Tonton di YouTube
+                    </a>
+                  </div>
+                  <div class="p-4">
+                    <h4 class="font-bold text-navy-900 text-sm">${v.title}</h4>
+                    <p class="text-xs text-slate-600 mt-1">${v.desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- 6. LABORATORIUM KARYA ILMIAH ----
+    function viewLab() {
+      const d = appState.labDraft;
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-xl font-bold text-navy-900 flex items-center gap-2"><i class="fa-solid fa-flask text-emerald-600"></i> Laboratorium Karya Ilmiah</h3>
+                <p class="text-sm text-slate-600 mt-1">Susun rancangan karya ilmiah sederhanamu berdasarkan masalah di lingkungan Maluku Tengah atau sekolahmu.</p>
+              </div>
+              <button onclick="saveLabDraft()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Rancangan
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">1. Topik Penelitian</label>
+                <input id="lab-topik" value="${escapeHtml(d.topik)}" placeholder="Contoh: Pengelolaan sampah plastik di lingkungan sekolah" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">2. Identifikasi Masalah</label>
+                <input id="lab-masalah" value="${escapeHtml(d.masalah)}" placeholder="Contoh: Masih banyak sampah plastik berserakan di kantin" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-navy-900 mb-1">3. Rumusan Judul Karya Ilmiah</label>
+                <input id="lab-judul" value="${escapeHtml(d.judul)}" placeholder="Contoh: Pemanfaatan Ecobrick dari Limbah Plastik sebagai Solusi Kebersihan di SMA Negeri 29 Maluku Tengah" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">4. Rumusan Masalah (Kalimat Tanya)</label>
+                <textarea id="lab-rumusan" rows="3" placeholder="1. Bagaimana kondisi sampah plastik di sekolah?&#10;2. Bagaimana cara membuat ecobrick?" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none">${escapeHtml(d.rumusan)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">5. Tujuan Penelitian</label>
+                <textarea id="lab-tujuan" rows="3" placeholder="1. Mengetahui kondisi sampah plastik di sekolah.&#10;2. Menjelaskan pembuatan ecobrick." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none">${escapeHtml(d.tujuan)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">6. Metode Pengumpulan Data</label>
+                <input id="lab-metode" value="${escapeHtml(d.metode)}" placeholder="Contoh: Observasi, wawancara, dan angket" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">7. Kerangka Karya Ilmiah</label>
+                <textarea id="lab-kerangka" rows="3" placeholder="Bab I Pendahuluan, Bab II Tinjauan Pustaka, Bab III Metode, Bab IV Pembahasan, Bab V Penutup" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-navy-600 focus:outline-none">${escapeHtml(d.kerangka)}</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveLabDraft() {
+      appState.labDraft = {
+        topik: document.getElementById('lab-topik').value,
+        masalah: document.getElementById('lab-masalah').value,
+        judul: document.getElementById('lab-judul').value,
+        rumusan: document.getElementById('lab-rumusan').value,
+        tujuan: document.getElementById('lab-tujuan').value,
+        metode: document.getElementById('lab-metode').value,
+        kerangka: document.getElementById('lab-kerangka').value
+      };
+      saveState();
+      showToast('Rancangan karya ilmiah berhasil disimpan!', 'success');
+    }
+
+    // ---- 7. KUIS INTERAKTIF ----
+    let quizSession = null;
+    let quizTimerInterval = null;
+
+    function viewKuis() {
+      if (!quizSession) {
+        return `
+          <div class="animate-fadeIn max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm space-y-5">
+            <div class="w-20 h-20 mx-auto rounded-2xl bg-gold-500/20 text-gold-600 flex items-center justify-center text-4xl">
+              <i class="fa-solid fa-clipboard-question"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-navy-900">Kuis Interaktif Karya Ilmiah</h3>
+            <p class="text-sm text-slate-600">Terdiri dari <strong>15 soal Pilihan Ganda</strong> dan <strong>5 soal Benar/Salah</strong> yang disajikan secara acak lengkap dengan pembahasan.</p>
+            ${appState.quizBestScore !== null ? `<div class="inline-block px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Nilai Terbaik Anda: ${appState.quizBestScore}</div>` : ''}
+            <div class="pt-2">
+              <label class="text-xs font-semibold text-slate-600 block mb-2">Pilih Batas Waktu Pengerjaan:</label>
+              <select id="quiz-time-select" class="px-4 py-2 rounded-xl border border-slate-300 text-sm mb-4">
+                <option value="10">10 Menit</option>
+                <option value="15" selected>15 Menit</option>
+                <option value="20">20 Menit</option>
+              </select>
+              <br/>
+              <button onclick="startQuiz()" class="px-8 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-bold shadow-lg transition">
+                <i class="fa-solid fa-play mr-2"></i> Mulai Kuis Sekarang
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (quizSession.finished) {
+        const correct = quizSession.correctCount;
+        const total = quizSession.questions.length;
+        const score = Math.round((correct / total) * 100);
+        return `
+          <div class="animate-fadeIn space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 text-center shadow-sm">
+              <h3 class="text-2xl font-bold text-navy-900">Hasil Kuis Anda</h3>
+              <p class="text-5xl font-extrabold my-4 ${score >= 75 ? 'text-emerald-600' : 'text-amber-600'}">${score}</p>
+              <div class="flex justify-center gap-4 text-sm font-semibold mb-6">
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check mr-1"></i> Benar: ${correct}</span>
+                <span class="px-3 py-1 rounded-full bg-red-100 text-red-800"><i class="fa-solid fa-xmark mr-1"></i> Salah: ${total - correct}</span>
+              </div>
+              <button onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl bg-gold-500 text-navy-900 font-bold hover:bg-gold-400 transition">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
+              </button>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h4 class="font-bold text-navy-900 text-lg">Pembahasan Jawaban</h4>
+              ${quizSession.questions.map((q, idx) => {
+                const userAns = quizSession.answers[idx];
+                const isOk = userAns === q.ans;
+                return `
+                  <div class="p-4 rounded-xl border ${isOk ? 'border-emerald-200 bg-emerald-50/50' : 'border-red-200 bg-red-50/50'}">
+                    <p class="text-sm font-semibold text-navy-900">${idx + 1}. ${q.q}</p>
+                    <p class="text-xs mt-1">Jawaban Anda: <strong class="${isOk ? 'text-emerald-700' : 'text-red-700'}">${userAns !== undefined ? q.opts[userAns] : 'Tidak dijawab'}</strong> | Kunci: <strong class="text-emerald-700">${q.opts[q.ans]}</strong></p>
+                    <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ${q.exp}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const idx = quizSession.currentIndex;
+      const q = quizSession.questions[idx];
+      const mins = String(Math.floor(quizSession.timeLeft / 60)).padStart(2, '0');
+      const secs = String(quizSession.timeLeft % 60).padStart(2, '0');
+
+      return `
+        <div class="animate-fadeIn max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-navy-700">Soal ${idx + 1} / ${quizSession.questions.length} (${q.type === 'pg' ? 'Pilihan Ganda' : 'Benar / Salah'})</span>
+            <span class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold"><i class="fa-regular fa-clock mr-1"></i> <span id="quiz-timer">${mins}:${secs}</span></span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-navy-900 leading-relaxed">${q.q}</h3>
+          <div class="space-y-2.5">
+            ${q.opts.map((opt, oIdx) => {
+              const selected = quizSession.answers[idx] === oIdx;
+              return `
+                <button onclick="selectQuizAnswer(${oIdx})" class="w-full text-left p-4 rounded-xl border text-sm font-medium transition ${
+                  selected ? 'border-navy-800 bg-navy-800 text-white shadow' : 'border-slate-200 hover:border-navy-400 hover:bg-slate-50 text-slate-700'
+                }">
+                  <span class="inline-block w-6 font-bold">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex justify-between pt-4 border-t border-slate-100">
+            <button ${idx === 0 ? 'disabled' : ''} onclick="quizSession.currentIndex--; renderContent();" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold disabled:opacity-40">Sebelumnya</button>
+            ${idx === quizSession.questions.length - 1
+              ? `<button onclick="finishQuiz()" class="px-6 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">Selesai & Nilai</button>`
+              : `<button onclick="quizSession.currentIndex++; renderContent();" class="px-6 py-2 rounded-xl bg-gold-500 text-navy-900 text-sm font-bold hover:bg-gold-400">Berikutnya</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuiz() {
+      const minutes = parseInt(document.getElementById('quiz-time-select').value, 10) || 15;
+      const shuffled = [...QUIZ_BANK].sort(() => Math.random() - 0.5);
+      quizSession = {
+        questions: shuffled,
+        currentIndex: 0,
+        answers: {},
+        timeLeft: minutes * 60,
+        finished: false,
+        correctCount: 0
+      };
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = setInterval(() => {
+        if (!quizSession || quizSession.finished) return clearInterval(quizTimerInterval);
+        quizSession.timeLeft--;
+        const tEl = document.getElementById('quiz-timer');
+        if (tEl) {
+          const m = String(Math.floor(quizSession.timeLeft / 60)).padStart(2, '0');
+          const s = String(quizSession.timeLeft % 60).padStart(2, '0');
+          tEl.textContent = `${m}:${s}`;
+        }
+        if (quizSession.timeLeft <= 0) finishQuiz();
+      }, 1000);
+      renderContent();
+    }
+
+    function selectQuizAnswer(optIdx) {
+      quizSession.answers[quizSession.currentIndex] = optIdx;
+      renderContent();
+    }
+
+    function finishQuiz() {
+      clearInterval(quizTimerInterval);
+      let correct = 0;
+      quizSession.questions.forEach((q, idx) => {
+        if (quizSession.answers[idx] === q.ans) correct++;
+      });
+      quizSession.correctCount = correct;
+      quizSession.finished = true;
+      const score = Math.round((correct / quizSession.questions.length) * 100);
+      if (appState.quizBestScore === null || score > appState.quizBestScore) {
+        appState.quizBestScore = score;
+      }
+      saveState();
+      renderContent();
+      showCelebration(`Kuis Selesai! Nilai: ${score}`, `Anda menjawab benar ${correct} dari ${quizSession.questions.length} soal.`);
+    }
+
+    function resetQuiz() {
+      clearInterval(quizTimerInterval);
+      quizSession = null;
+      renderContent();
+    }
+
+    // ---- 8. EVALUASI PEMBELAJARAN ----
+    function viewEvaluasi() {
+      const e = appState.evalAnswers;
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <h3 class="text-xl font-bold text-navy-900">Evaluasi Analisis & Penerapan</h3>
+            <p class="text-sm text-slate-600">Jawab pertanyaan analisis berikut dengan bahasa Indonesia yang baik dan benar, lalu simpan jawabanmu untuk didiskusikan bersama guru.</p>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-bold text-navy-900 mb-1">1. Analisis Struktur: Mengapa Latar Belakang harus ditulis sebelum Rumusan Masalah?</label>
+                <textarea id="eval-1" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${escapeHtml(e.struktur)}</textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-navy-900 mb-1">2. Analisis Kebahasaan: Perbaiki kalimat tidak baku berikut menjadi kalimat ilmiah: "Aku mau neliti soal sampah plastik di laut Maluku yang bikin ikan pada mati."</label>
+                <textarea id="eval-2" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${escapeHtml(e.kebahasaan)}</textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-navy-900 mb-1">3. Penerapan: Tuliskan satu ide penelitian yang bermanfaat bagi masyarakat di sekitar SMA Negeri 29 Maluku Tengah!</label>
+                <textarea id="eval-3" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm">${escapeHtml(e.rancangan)}</textarea>
+              </div>
+              <button onclick="saveEval()" class="px-6 py-2.5 rounded-xl bg-navy-800 text-white text-sm font-bold hover:bg-navy-700 transition">
+                <i class="fa-solid fa-save mr-1"></i> Simpan Jawaban Evaluasi
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveEval() {
+      appState.evalAnswers = {
+        struktur: document.getElementById('eval-1').value,
+        kebahasaan: document.getElementById('eval-2').value,
+        rancangan: document.getElementById('eval-3').value
+      };
+      saveState();
+      showToast('Jawaban evaluasi berhasil disimpan!', 'success');
+    }
+
+    // ---- 9. GLOSARIUM ----
+    function viewGlosarium() {
+      return `
+        <div class="animate-fadeIn space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+              <h3 class="text-xl font-bold text-navy-900">Glosarium Karya Ilmiah</h3>
+              <input type="text" oninput="filterGlossary(this.value)" placeholder="Cari istilah..." class="px-4 py-2 rounded-full border border-slate-300 text-sm w-full sm:w-64" />
+            </div>
+            <div id="glossary-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${GLOSSARY.map(g => `
+                <div class="glossary-item p-4 rounded-xl bg-navy-50/60 border border-navy-100">
+                  <h4 class="font-bold text-navy-900">${g.term}</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1">${g.def}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterGlossary(q) {
+      const term = q.toLowerCase();
+      document.querySelectorAll('.glossary-item').forEach(el => {
+        el.style.display = el.textContent.toLowerCase().includes(term) ? '' : 'none';
+      });
+    }
+
+    // ---- 10. PROFIL PENGEMBANG ----
+    function viewProfil() {
+      return `
+        <div class="animate-fadeIn max-w-2xl mx-auto">
+          <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-md">
+            <div class="h-28 bg-gradient-to-r from-navy-900 via-navy-700 to-navy-800"></div>
+            <div class="px-6 pb-8 -mt-12 text-center">
+              <div class="w-24 h-24 mx-auto rounded-full bg-gold-500 border-4 border-white flex items-center justify-center text-navy-900 text-4xl font-bold shadow-lg">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-navy-900 mt-4">Irma Watty, S.Pd.</h3>
+              <p class="text-sm font-semibold text-gold-600">Guru Bahasa Indonesia</p>
+              <p class="text-sm text-slate-600 mt-1">SMA Negeri 29 Maluku Tengah</p>
+              <div class="mt-6 grid grid-cols-2 gap-3 text-left text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-400 block">Mata Pelajaran</span>
+                  <strong class="text-navy-900">Bahasa Indonesia</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-400 block">Kelas / Fase</span>
+                  <strong class="text-navy-900">XI / Fase F</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-400 block">Kurikulum</span>
+                  <strong class="text-navy-900">Kurikulum Merdeka</strong>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span class="text-slate-400 block">Materi</span>
+                  <strong class="text-navy-900">Karya Ilmiah</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---- 11. SERTIFIKAT PENYELESAIAN ----
+    function viewSertifikat() {
+      const pct = calculateProgress();
+      const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      return `
+        <div class="animate-fadeIn space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-end justify-between gap-4">
+            <div class="flex-1 min-w-[240px]">
+              <label class="block text-xs font-bold text-navy-900 mb-1">Masukkan Nama Lengkap Peserta Didik:</label>
+              <input id="cert-name-input" value="${escapeHtml(appState.studentName)}" oninput="appState.studentName = this.value; saveState(); document.getElementById('cert-display-name').textContent = this.value || 'Nama Peserta Didik';" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button onclick="window.print()" class="px-6 py-2.5 rounded-xl bg-navy-800 text-white text-sm font-bold hover:bg-navy-700 transition">
+              <i class="fa-solid fa-print mr-2"></i> Cetak / Simpan PDF
+            </button>
+          </div>
+
+          <!-- Area Sertifikat -->
+          <div id="certificate-print-area" class="bg-white border-8 border-double border-navy-800 rounded-2xl p-8 sm:p-12 text-center shadow-lg space-y-4">
+            <p class="text-xs sm:text-sm font-bold tracking-[0.25em] text-gold-600 uppercase">SMA Negeri 29 Maluku Tengah</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-navy-900">SERTIFIKAT PENGHARGAAN</h2>
+            <p class="text-sm text-slate-600">Diberikan kepada:</p>
+            <p id="cert-display-name" class="font-serif text-2xl sm:text-3xl font-bold text-navy-800 border-b-2 border-gold-500 inline-block px-8 pb-1">
+              ${escapeHtml(appState.studentName) || 'Nama Peserta Didik'}
+            </p>
+            <p class="text-sm text-slate-700 max-w-xl mx-auto leading-relaxed">
+              Telah menyelesaikan kegiatan pembelajaran mandiri pada media <strong>Karya Ilmiah Interaktif – Bahasa Indonesia Kelas XI Fase F</strong> dengan capaian progres belajar <strong>${pct}%</strong>.
+            </p>
+            <div class="pt-6 flex justify-between items-end max-w-lg mx-auto text-xs sm:text-sm">
+              <div class="text-left">
+                <p class="text-slate-500">Tanggal</p>
+                <p class="font-bold text-navy-900">${today}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-slate-500">Guru Bahasa Indonesia</p>
+                <p class="font-bold text-navy-900 mt-8 underline">Irma Watty, S.Pd.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function () {
+      updateProgressUI();
+      renderSidebar();
+      renderContent();
+    };
+  </script>
+</body>
+</html>
